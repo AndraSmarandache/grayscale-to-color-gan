@@ -5,7 +5,7 @@ Automatic colorization of grayscale photos, using a curriculum-trained GAN refin
 Bachelor's Thesis, Faculty of Automation, Computers and Electronics, University of Craiova, 2026.
 Author: **Andra-Maria Smarandache**. Advisor: **Costin Bădică**.
 
-[See colorization examples](#qualitative-comparison) · [Explore the demo](#web-demo) · [Read the thesis source](paper/thesis.tex)
+[See colorization examples](#qualitative-comparison) · [What is in this repository](#what-is-in-this-repository) · [Explore the demo](#web-demo)
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-GAN-orange)
@@ -13,9 +13,9 @@ Author: **Andra-Maria Smarandache**. Advisor: **Costin Bădică**.
 
 ---
 
-## TL;DR
+## Summary
 
-A vivid-to-uniform **colorfulness curriculum** plus **DINOv2 semantic conditioning** reaches **PSNR 27.08 dB** and **FID 9.71** on a 5,000-image external holdout. The curriculum ordering alone is worth **+3.69 dB** over uniform sampling.
+The final thesis model combines a GAN trained in LAB color space with a semantic color consistency loss (SCCL), a colorfulness curriculum and a DINOv2 cross-attention refinement stage. On a 500-image external holdout, re-run on the same split for every model, it lands close to well-known colorization baselines but does not beat the strongest one:
 
 <div align="center">
 
@@ -23,13 +23,17 @@ A vivid-to-uniform **colorfulness curriculum** plus **DINOv2 semantic conditioni
 |---|---|---|
 | Zhang et al. 2016 | 25.16 | 0.344 |
 | DDColor (2023) | 25.62 | 0.398 |
-| Zhang et al. 2017 | 27.10 | 0.469 |
-| **SCCL (ours)** | **26.94** | **0.444** |
-| **DINOv2 CA (ours)** | **26.99** | **0.436** |
+| Zhang et al. 2017 | **27.10** | **0.469** |
+| SCCL (thesis) | 26.94 | 0.444 |
+| SCCL + DINOv2 refinement (thesis) | 26.99 | 0.436 |
 
-500-image external holdout, seed 42. Literature baselines were re-run by us on the identical split, not copied from papers.
+500-image external holdout, seed 42. Baselines were re-run on the identical split, not copied from papers.
 
 </div>
+
+### What I checked after the thesis
+
+The thesis credited the curriculum with a +3.69 dB gain. When I audited that result, the two checkpoints behind it turned out to have been trained under different conditions, so the gap cannot be attributed to training order alone. A later controlled study on a compact model, with identical minibatches and only their order changed, found no reliable benefit from showing vivid images first (−0.32 dB, 95% interval −0.96 to +0.31). I report the thesis numbers above as they were measured, and I no longer claim the +3.69 dB as an effect of the curriculum.
 
 ### Qualitative comparison
 
@@ -51,15 +55,23 @@ Sampling follows a **colorfulness curriculum**: each image is scored with the Ha
 
 **Step 2, DINOv2 semantic conditioning.** Applied after Step 1, on a frozen SCCL checkpoint, as a fully separate run with no curriculum. A cross-attention refinement block queries the spatial encoder features against frozen DINOv2 patch tokens (keys and values) to sharpen semantically grounded color decisions.
 
-Curriculum ablation confirms training order is the single biggest lever: removing it costs 3.69 dB PSNR, more than any loss-term ablation.
-
-![Curriculum ablation: training order alone](assets/readme/curriculum_ablation.png)
-
 ### Generator architecture
 
 ![ResNet-18 U-Net generator architecture](assets/readme/unet_architecture.png)
 
 ---
+
+## What is in this repository
+
+This repository holds the earlier experimental pipeline that led to the final model: the ResNet-18 U-Net generator, the PatchGAN discriminator, and the loss functions I tried along the way (total variation, contrast, spatial color affinity, no-grey and an uncertainty head). The SCCL, curriculum and DINOv2 training code described above is not included here.
+
+| You can | How |
+|---|---|
+| Read the model and loss code | [`src/models`](src/models), [`src/losses`](src/losses) |
+| Follow the experiments | [`notebooks/`](notebooks), written for Google Colab. The uncertainty notebook includes saved outputs. |
+| Prepare a COCO subset | [`scripts/prepare_dataset.py`](scripts/prepare_dataset.py) |
+| Run the web explorer | [`web/`](web), with a checkpoint you train from the notebooks. No pretrained weights are published. |
+| Learn the background | [`book/`](book), ten short chapters from neurons to GAN training, written while preparing the thesis |
 
 ## Repository structure
 
@@ -75,9 +87,8 @@ grayscale-to-color-gan/
 │   ├── training/         Training loop and utilities
 │   └── utils/            Visualization and metrics
 ├── web/                 Streamlit demo app (see below)
-├── book/                 Project documentation
+├── book/                 Background chapters
 └── paper/
-    ├── thesis.tex        LaTeX source
     └── references.bib
 ```
 
@@ -187,7 +198,7 @@ Open the relevant notebook in `notebooks/` and run cells in order. Each one docu
 
 ## Results
 
-See the [qualitative comparison](#qualitative-comparison) for sample outputs and the [thesis source](paper/thesis.tex) for quantitative results, including PSNR, SSIM, FID, and the ablation study.
+See the [summary table](#summary) and the [qualitative comparison](#qualitative-comparison).
 
 ---
 
