@@ -5,11 +5,11 @@ Automatic colorization of grayscale photos, using a curriculum-trained GAN refin
 Bachelor's Thesis, Faculty of Automation, Computers and Electronics, University of Craiova, 2026.
 Author: **Andra-Maria Smarandache**. Advisor: **Costin Bădică**.
 
+[See colorization examples](#qualitative-comparison) · [Explore the demo](#web-demo) · [Read the thesis source](paper/thesis.tex)
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-GAN-orange)
 ![Streamlit](https://img.shields.io/badge/demo-Streamlit-ff4b4b)
-
-<img src="assets/readme/repo_qr.png" alt="QR code linking to this repository" width="110" align="right">
 
 ---
 
@@ -75,8 +75,6 @@ grayscale-to-color-gan/
 │   ├── training/         Training loop and utilities
 │   └── utils/            Visualization and metrics
 ├── web/                 Streamlit demo app (see below)
-├── results/
-│   └── sample_outputs/  Colorization output samples
 ├── book/                 Project documentation
 └── paper/
     ├── thesis.tex        LaTeX source
@@ -87,26 +85,34 @@ grayscale-to-color-gan/
 
 ## Web demo
 
-`web/` is a self-contained Streamlit app for exploring the model interactively: upload a photo, pick a checkpoint, and inspect the result.
+`web/` contains a Streamlit app for exploring the model interactively. The screenshots below show the interface and example predictions. Local inference needs a trained model checkpoint.
 
 - **Results**: LAB decomposition (`L` input, predicted `a`/`b`, final colorization) with per-channel downloads
 - **Network Explorer**: U-Net feature maps
 - **Uncertainty**: predictive uncertainty visualization
 - **Model Comparison**: runs every checkpoint on the same image side by side
-  
+
 ![Web demo screenshot](assets/readme/web_demo.png)
+
+<details>
+<summary>More screenshots from the model explorer</summary>
+
 <img width="1368" height="532" alt="Screenshot 2026-06-12 174110" src="https://github.com/user-attachments/assets/53eb8d0b-347c-4976-90ac-c5449c055a63" />
 <img width="1883" height="903" alt="Screenshot 2026-06-12 173010" src="https://github.com/user-attachments/assets/a53ca10e-e52b-4095-af62-89c276318489" />
 <img width="1883" height="908" alt="Screenshot 2026-06-12 173110" src="https://github.com/user-attachments/assets/a29a70bc-f551-4ca5-be69-28a8a45fb104" />
 <img width="1907" height="906" alt="Screenshot 2026-06-12 172700" src="https://github.com/user-attachments/assets/260bb57e-be81-4c0d-9b4a-d22baa363347" />
 <img width="1895" height="912" alt="Screenshot 2026-06-12 173351" src="https://github.com/user-attachments/assets/d74c8a1e-ab5d-4126-967c-b6cd7f75c3d4" />
 
-Run it locally:
+</details>
+
+To run locally, place a checkpoint from the [training notebooks](notebooks/) in `models/` at the repository root, then run:
 
 ```bash
-pip install -r web/requirements.txt
-streamlit run web/streamlit_app.py
+python -m pip install -r web/requirements.txt
+python -m streamlit run web/streamlit_app.py
 ```
+
+See the [web app guide](web/README.md) for checkpoint naming and FastAPI setup.
 
 ---
 
@@ -181,7 +187,7 @@ Open the relevant notebook in `notebooks/` and run cells in order. Each one docu
 
 ## Results
 
-Full quantitative results (PSNR, SSIM, FID, the ablation study, and qualitative comparisons) are reported in `paper/thesis.pdf`. Sample colorization outputs live in `results/sample_outputs/`.
+See the [qualitative comparison](#qualitative-comparison) for sample outputs and the [thesis source](paper/thesis.tex) for quantitative results, including PSNR, SSIM, FID, and the ablation study.
 
 ---
 
